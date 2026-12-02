@@ -1,0 +1,11 @@
+{
+    "Format": "Quorum Terrain Material", 
+    "Version": 1, 
+    "Name": "Terrain2 2", 
+    "Layers": [{
+        
+            "Name": "Rock030", 
+            "Material": "..\..\..\..\..\Quorum Studio\TerrainTest\Resources\Rock030_1K-JPG\Rock030.json"
+        }], 
+    "Blend Softness": 0.2
+}

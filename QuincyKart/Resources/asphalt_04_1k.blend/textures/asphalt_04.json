@@ -1,0 +1,8 @@
+{
+    "Format": "Quorum Material", 
+    "Version": 1, 
+    "Name": "asphalt_04", 
+    "Color Map": "asphalt_04_diff_1k.jpg", 
+    "Height Map": "asphalt_04_disp_1k.png", 
+    "Tile Size": 3.0
+}

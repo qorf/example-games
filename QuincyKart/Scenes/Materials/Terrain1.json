@@ -1,0 +1,11 @@
+{
+    "Format": "Quorum Terrain Material", 
+    "Version": 1, 
+    "Name": "Terrain1", 
+    "Layers": [{
+        
+            "Name": "Grass001", 
+            "Material": "..\..\Resources\Grass001_1K-JPG\Grass001.json"
+        }], 
+    "Blend Softness": 0.2
+}

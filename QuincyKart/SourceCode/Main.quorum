@@ -1,0 +1,404 @@
+use Libraries.Game.Game
+use Libraries.Game.Scenes.Scene
+use Libraries.System.File
+use Libraries.Game.Graphics.Model
+use Libraries.Game.Graphics.Camera
+use Libraries.Compute.Vector3
+use Libraries.Interface.Events.KeyboardListener
+use Libraries.Interface.Events.KeyboardEvent
+use Libraries.Game.InputMonitor
+use Libraries.Game.Physics.Vehicles.Vehicle
+use Libraries.Game.Collision.Shapes.Box
+use Libraries.Game.Physics.Vehicles.Suspension
+use Libraries.Interface.Behaviors.Games.VehicleMovementBehavior
+use Libraries.Compute.Matrix3
+use Libraries.Compute.Math
+use Libraries.Game.Graphics.Worlds.Terrain
+use Libraries.Interface.Item3D
+use Libraries.Game.Graphics.Worlds.TerrainItem
+use Libraries.Game.Graphics.Worlds.WorldTerrain
+use Libraries.Game.Graphics.Worlds.TerrainData
+use Libraries.Containers.Array
+use Libraries.Game.Graphics.Label
+use Libraries.Game.Graphics.Color
+use Libraries.Game.Graphics.Worlds.TerrainMaterial
+use Libraries.Game.Graphics.Models.Data.Material
+
+/*
+    This is a default class for creating a game in Quorum. Note that the Main 
+    action begins by calling StartGame(), which loads a window a game can 
+    be displayed in. The action CreateGame is where the game should load any 
+    assets, like images to be displayed, frames of animation, or sounds to be
+    played. 
+*/
+class Main is Game, KeyboardListener
+    
+    Model chassis
+    Vehicle vehicle
+    VehicleMovementBehavior movement
+    TerrainItem terrain = undefined
+    TerrainTrendAnalyzer slopeChecker
+    
+    MovementSoundManager moveSoundManager
+    
+    number cameraBehind = 12
+    number cameraAbove = 5
+    number minCameraTerrainOffset = 1.25
+    
+    InputMonitor monitor
+    KeyboardEvent keys
+    
+    Math math
+    
+    Label terrainLabel
+    
+    on create
+        //playerDirection:Set(1, 0, 0)
+        //cameraFollowDistance:Set(0, 3, 6)
+        SetScreenSize(1800, 1200)
+    end
+    
+    /*
+        This action, Main, starts our computer program. In Quorum, programs always
+        begin from Main.
+    */
+    action Main
+        UseVulkan(true)
+        StartGame()
+    end
+
+    /*
+        Inside of this template, we load up a scene from on disk. The game automatically knows and can read these files.
+    */
+    action CreateGame
+        moveSoundManager:Create()
+        
+        AddKeyboardListener(me)
+        
+        File file
+        file:SetPath("Scenes/Scene.qs")
+        LoadScene(file)
+
+        EnablePhysics3D(true)
+        SetGravity3D(0, -10, 0)
+        
+        //player = cast(Model, FindItem3DByName("PlayerVehicle"))
+        BuildChassis()
+        BuildVehicle()
+        
+        terrain = cast(TerrainItem, FindItem3DByName("Terrain"))
+        
+        Color color
+        terrainLabel:SetPosition(10, 10)
+        Add(terrainLabel)
+        terrainLabel:SetFontSize(30)
+        terrainLabel:SetText("Unknown")
+        terrainLabel:SetColor(color:White())
+        
+        slopeChecker:Create(terrain:GetWorldTerrain():GetData())
+    end
+    
+    action BuildChassis
+        // The ToyCar model (Car/ToyCarCentered.gltf) is a copy of
+        // Car/ToyCar.gltf without the blanket the toy sits on, and with its
+        // origin moved to the centre of the body's box, since a collision box
+        // is centred on its item. Its wheels are part of the body, so they
+        // are drawn but do not turn. The vehicle's wheels are invisible rays.
+        chassis:Load("Car/ToyCarCentered.gltf")
+
+        // The toy is about 4 cm long. This scale makes its wheels 0.4 in
+        // radius, the size the suspension was tuned for.
+        chassis:SetScale(152, 152, 152)
+
+        // The size in the model's own units, before scaling. It is set by
+        // hand because a loaded model can measure itself too small, and the
+        // layer culls by it. It is a little taller than the body, so the
+        // tires are inside it.
+        chassis:SetDimensions(0.019, 0.0135, 0.0385)
+
+        // Physics uses a box around the body, in world units. It is set after
+        // SetScale, which would otherwise scale it too.
+        Box shape
+        shape:Set(2.82, 1.55, 5.84)
+        chassis:SetShape(shape)
+
+        chassis:EnablePhysics(true)
+        chassis:SetResponsive()
+        chassis:SetMass(800)
+        chassis:SetFriction(0.6)
+        chassis:SetRestitution(0)
+        chassis:SetLinearDamping(0.05)
+        chassis:SetAngularDamping(0.8)
+        chassis:SetName("Vehicle Chassis")
+        Add(chassis)
+    end
+    
+    action BuildVehicle
+        vehicle:SetChassis(chassis)
+        // The wheels are placed where the ToyCar's wheels are, measured from
+        // the centre of its body: 1.12 to each side, 2.06 ahead and 1.58
+        // behind, with their centres 0.59 below. The springs sag about
+        // 9.8 / (4 * 20) = 0.12 under the car, so with a rest length of 0.4
+        // the hard points sit 0.59 - (0.4 - 0.12) = 0.31 below the centre,
+        // which puts the tires on the ground at rest. Tune this by eye. The
+        // wheels are about as far out as the body's centre is above the
+        // ground, so the car only tips on slopes steeper than about 45
+        // degrees.
+        vehicle:Add(AddWheel(MakeVector(-1.12, -0.31, 2.06), true))
+        vehicle:Add(AddWheel(MakeVector(1.12, -0.31, 2.06), true))
+        vehicle:Add(AddWheel(MakeVector(-1.12, -0.31, -1.58), false))
+        vehicle:Add(AddWheel(MakeVector(1.12, -0.31, -1.58), false))
+        GetCurrentLayer3D():Add(vehicle)
+
+        // The movement behavior drives the vehicle from the arrow keys, with the
+        // space bar as the brake. No drive wheels are chosen, so all four
+        // wheels drive, which helps on hills.
+        movement:SetVehicle(vehicle)
+        movement:SetEngineForce(3000)
+        movement:SetReverseForce(2000)
+        movement:SetMaximumSteering(0.45)
+        chassis:AddBehavior(movement)
+    end
+    
+    action AddWheel(Vector3 connection, boolean frontWheel) returns Suspension
+        // The wheel has no visual item. The car's drawn wheels are part of
+        // its body.
+        Suspension wheel
+        wheel:SetConnectionPoint(connection)
+        wheel:SetDirection(MakeVector(0, -1, 0))
+        wheel:SetAxle(MakeVector(1, 0, 0))
+        wheel:SetRestLength(0.4)
+        wheel:SetRadius(0.4)
+        wheel:SetSteeringEnabled(frontWheel)
+        // Softer than the flat-ground demo, so the wheels soak up bumps instead
+        // of bouncing the chassis over them. The grip is close to Bullet's
+        // default, so the tires slide before the vehicle tips over.
+        wheel:SetSuspensionStiffness(20)
+        wheel:SetDampingCompression(2.5)
+        wheel:SetDampingRelaxation(2.0)
+        wheel:SetFrictionSlip(10)
+        // Apply the tires' sideways push almost level with the chassis center
+        // instead of at the ground, so turning and side slopes barely roll the
+        // vehicle. 1 would push at the ground; 0 removes the rolling entirely.
+        wheel:SetRollInfluence(0.02)
+        return wheel
+    end
+    
+    action MakeVector(number x, number y, number z) returns Vector3
+        Vector3 result
+        result:Set(x, y, z)
+        return result
+    end
+    
+    action ResetVehicle
+        Vector3 stop
+        chassis:SetYawPitchRoll(0, 0, 0)
+        chassis:SetPosition(0, 1, 0)
+        chassis:SetLinearVelocity(stop)
+        chassis:SetAngularVelocity(stop)
+        chassis:Simulate(true)
+    end
+
+    /*
+        The update action is called on every "frame" of animation in a game. This
+        action should be used to do operations on items. So, for example, we 
+        might use this action to change frames of animation, to rotate items, 
+        or to make creatures jump.
+    */
+    action Update(number seconds)
+        if monitor:IsKeyPressed(keys:LEFT)
+        elseif monitor:IsKeyPressed(keys:RIGHT)
+        else
+        end
+        
+        if monitor:IsKeyPressed(keys:UP)
+            //currentSpeed = currentSpeed + forwardAcceleration * seconds
+            //if currentSpeed > maxSpeed
+                //currentSpeed = maxSpeed
+            //end
+        elseif monitor:IsKeyPressed(keys:DOWN)
+            //currentSpeed = currentSpeed - forwardAcceleration * seconds
+            //if currentSpeed < -maxSpeed
+                //currentSpeed = -maxSpeed
+            //end
+        end
+        
+        //UpdatePlayerMovement()
+        
+        PlaceCamera()
+        
+        //cameraPosition:Set(chassis:GetGlobalPosition()):Add(cameraFollowDistance)
+        //camera:SetPosition(cameraPosition)
+        //camera:LookAt(chassis:GetGlobalPosition())
+        //camera:SetUp(0, 1, 0)
+        
+        if monitor:IsKeyPressed(keys:R)
+            ResetVehicle()
+        end
+        
+        Math math
+        number speed = chassis:GetLinearVelocity():Length()
+        integer layer = GetMainLayerUnderCar()
+        terrainLabel:SetText(GetLayerName(layer) + ", Speed: " + math:Round(speed, 2))
+        
+        moveSoundManager:Update(seconds, chassis, GetGroundWeights(chassis:GetGlobalX(), chassis:GetGlobalZ()))
+    end
+    
+    action PlaceCamera
+        Camera camera = GetCamera3D()
+
+        // The vehicle drives along its own z axis, the third column of its
+        // rotation. Only the level part of that direction is used, so the
+        // camera does not swing up and down as the vehicle climbs.
+        Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
+        Vector3 forward = basis:GetColumn(2)
+        number faceX = forward:GetX()
+        number faceZ = forward:GetZ()
+        number flat = math:SquareRoot(faceX * faceX + faceZ * faceZ)
+        if flat < 0.0001
+            // Pointing straight up or down, so there is no heading. Any fixed
+            // direction works until the vehicle levels out again.
+            faceX = 0
+            faceZ = 1
+        else
+            faceX = faceX / flat
+            faceZ = faceZ / flat
+        end
+        
+        number cameraX = chassis:GetX() - faceX * cameraBehind
+        number cameraY = chassis:GetY() + cameraAbove
+        number cameraZ = chassis:GetZ() - faceZ * cameraBehind
+        
+        number terrainHeight = GetGroundHeight(cameraX, cameraZ)
+        if cameraY < terrainHeight + minCameraTerrainOffset
+            cameraY = terrainHeight + minCameraTerrainOffset
+        end
+
+        camera:SetPosition(cameraX, cameraY, cameraZ)
+
+        // Set the camera's up before aiming it, so no roll builds up over time.
+        camera:SetUp(0, 1, 0)
+        camera:LookAt(chassis:GetX(), chassis:GetY(), chassis:GetZ())
+    end
+    
+    action UpdatePlayerMovement
+        //output player:GetLinearVelocity():ToText()
+        //Vector3 velocity
+        //velocity:Set(playerDirection):Scale(currentSpeed)
+        //player:SetLinearVelocity(velocity)
+    end
+    
+    action PressedKey(KeyboardEvent keys)
+        if keys:keyCode = keys:SPACE
+            //output "Player is at " + player:GetGlobalPosition():ToText()
+            //output "Camera is at " + camera:GetPosition():ToText()
+            //ReportTerrain()
+        elseif keys:keyCode = keys:T
+            Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
+        Vector3 forward = basis:GetColumn(2)
+
+            // Vector3 startPosition, Vector3 direction, number maxDistance, integer maxSegments, number maxResidual, number maxAngleDrift
+            Array<SlopeSegment> segments = slopeChecker:GetSlopeSegments(chassis:GetGlobalPosition(), forward, 200, 3, 1, 3)
+            integer i = 0
+            repeat while i < segments:GetSize()
+                SlopeSegment segment = segments:Get(i)
+                output i + ": " + segment:GetSlope() + ", " + segment:GetDistance()
+                i = i + 1
+            end
+            output "Done."
+        end
+        
+    end
+    
+    action ReportTerrain
+    end
+    
+    /*
+        Returns how much of each material layer the splat map has at a place
+        in the world: four shares, for the layers painted with red, green,
+        blue and alpha (the first four layers), each from 0 to 1. The four
+        samples around the place are blended by how near each is.
+    */
+    action GetGroundWeights(number worldX, number worldZ) returns Array<number>
+        Array<number> weights
+        TerrainData data = terrain:GetWorldTerrain():GetData()
+
+        // The sample at or before the place, and how far past it the place
+        // is along x and z, from 0 to 1.
+        integer x = data:GetSampleX(worldX)
+        integer z = data:GetSampleZ(worldZ)
+        number spacing = data:GetVertexSpacing()
+        number alongX = worldX / spacing - x
+        number alongZ = worldZ / spacing - z
+
+        // Each sample's four weights are packed into one integer.
+        integer here = data:GetSampleSplat(x, z)
+        integer nextX = data:GetSampleSplat(x + 1, z)
+        integer nextZ = data:GetSampleSplat(x, z + 1)
+        integer nextBoth = data:GetSampleSplat(x + 1, z + 1)
+
+        integer channel = 0
+        repeat while channel < 4
+            number weight = data:GetSplatWeight(here, channel) * (1 - alongX) * (1 - alongZ)
+                + data:GetSplatWeight(nextX, channel) * alongX * (1 - alongZ)
+                + data:GetSplatWeight(nextZ, channel) * (1 - alongX) * alongZ
+                + data:GetSplatWeight(nextBoth, channel) * alongX * alongZ
+            weights:Add(weight)
+            channel = channel + 1
+        end
+        return weights
+    end
+    
+    action GetGroundHeight(number worldX, number worldZ) returns number
+        TerrainData data = terrain:GetWorldTerrain():GetData()
+        integer x = data:GetSampleX(worldX)
+        integer z = data:GetSampleZ(worldZ)
+        number spacing = data:GetVertexSpacing()
+        number alongX = worldX / spacing - x
+        number alongZ = worldZ / spacing - z
+        
+        number current = data:GetSampleHeight(x, z)
+        number nextX = data:GetSampleHeight(x + 1, z)
+        number nextZ = data:GetSampleHeight(x, z + 1)
+        number nextBoth = data:GetSampleHeight(x + 1, z + 1)
+        
+        number result = current * (1 - alongX) * (1 - alongZ)
+                + nextX * alongX * (1 - alongZ)
+                + nextZ * (1 - alongX) * alongZ
+                + nextBoth * alongX * alongZ
+        
+        return result
+    end
+    
+    /*
+        Returns the layer with the most weight under the car, from 0.
+    */
+    action GetMainLayerUnderCar returns integer
+        Array<number> weights = GetGroundWeights(chassis:GetX(), chassis:GetZ())
+        integer main = 0
+        integer layer = 1
+        repeat while layer < weights:GetSize()
+            if weights:Get(layer) > weights:Get(main)
+                main = layer
+            end
+            layer = layer + 1
+        end
+        return main
+    end
+
+    /*
+        Returns a layer's material name, such as "Grass", or "Layer" and its
+        number if it has none.
+    */
+    action GetLayerName(integer layer) returns text
+        TerrainMaterial terrainMaterial = terrain:GetMaterial()
+        if terrainMaterial not= undefined and layer < terrainMaterial:GetLayerCount()
+            Material layerMaterial = terrainMaterial:GetLayerMaterial(layer)
+            if layerMaterial not= undefined and layerMaterial:GetName() not= undefined
+                return layerMaterial:GetName()
+            end
+        end
+        return "Layer " + (layer + 1)
+    end
+    
+end

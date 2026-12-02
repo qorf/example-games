@@ -1,0 +1,23 @@
+{
+    "Format": "Quorum Terrain Material", 
+    "Version": 1, 
+    "Name": "Terrain2 3", 
+    "Layers": [{
+        
+            "Name": "Rock030", 
+            "Material": "..\\..\\Resources\\Rock030_1K-JPG\\Rock030.json"
+        }, {
+        
+            "Name": "Gravel022", 
+            "Material": "..\\..\\Resources\\Gravel022_1K-JPG\\Gravel022.json"
+        }, {
+        
+            "Name": "asphalt_04", 
+            "Material": "..\\..\\Resources\\asphalt_04_1k.blend\\textures\\asphalt_04.json"
+        }, {
+        
+            "Name": "Grass001", 
+            "Material": "..\\..\\Resources\\Grass001_1K-JPG\\Grass001.json"
+        }], 
+    "Blend Softness": 0.2
+}

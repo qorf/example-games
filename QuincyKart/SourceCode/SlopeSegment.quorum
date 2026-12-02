@@ -1,0 +1,70 @@
+class SlopeSegment
+    integer startIndex = 0
+    integer endIndex = 0
+    number startY = 0
+    number endY = 0
+    number slope = 0
+    number distance = 0
+    boolean terrainEnded = false
+
+    action SetStartIndex(integer index)
+        startIndex = index
+    end
+
+    action GetStartIndex returns integer
+        return startIndex
+    end
+
+    action SetEndIndex(integer index)
+        endIndex = index
+    end
+
+    action GetEndIndex returns integer
+        return endIndex
+    end
+
+    action SetSlope(number value)
+        slope = value
+    end
+
+    action GetSlope returns number
+        return slope
+    end
+
+    action ToText returns text
+        return "Segment [" + startIndex + " -> " + endIndex + "] | Slope: " + slope
+    end
+    
+    action GetDistance returns number
+        return distance
+    end
+
+    action SetDistance(number distance)
+        me:distance = distance
+    end
+
+    action GetStartY returns number
+        return startY
+    end
+
+    action SetStartY(number startY)
+        me:startY = startY
+    end
+
+    action GetEndY returns number
+        return endY
+    end
+
+    action SetEndY(number endY)
+        me:endY = endY
+    end
+
+    action HasTerrainEnded returns boolean
+        return terrainEnded
+    end
+
+    action SetTerrainEnded(boolean terrainEnded)
+        me:terrainEnded = terrainEnded
+    end
+
+end

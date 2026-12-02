@@ -1,0 +1,16 @@
+{
+    "AndroidAssets" : "media",
+    "DevelopmentEnvironmentVersion" : "Quorum Studio 8.5.0 (Vulkan Beta)",
+    "ExecutableName" : "Default",
+    "IOSAssets" : "media",
+    "IOS_BUNDLE" : "org.quorumlanguage",
+    "IOS_DEVICE" : "iPhone 12",
+    "ImageSheetBuildPath" : "resources",
+    "ImageSheetEnabled" : false,
+    "ImageSheetRebuildOnCompile" : false,
+    "Main" : "/SourceCode/Main.quorum",
+    "Project Version" : "1.0",
+    "ProjectName" : "QuincyKart",
+    "ProjectType" : "JavaType",
+    "iosVersion" : "15.0"
+}
