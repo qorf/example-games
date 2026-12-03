@@ -9,11 +9,11 @@
                 "Field of View": 67.0, 
                 "EDITOR_Field of View": 67.0, 
                 "Position": [41.08658981323242, 45.86051940917969, 109.9090805053711], 
-                "EDITOR_Position": [46.13264150759946, 37.284117391747735, 85.24097002159833], 
+                "EDITOR_Position": [-0.9870065784526939, 11.258458087274198, -10.584394184525545], 
                 "Direction": [-0.7293941378593445, -0.5225135684013367, 0.4415469467639923], 
-                "EDITOR_Direction": [0.6610022223574598, -0.7337304563368393, -0.15721221161930427], 
+                "EDITOR_Direction": [0.011009893190867199, -0.6379215022260973, 0.7700226874901318], 
                 "Up": [-0.4469909965991974, 0.8526309728622437, 0.27059102058410645], 
-                "EDITOR_Up": [0.713818714620503, 0.6794406651384163, -0.169774041637111], 
+                "EDITOR_Up": [0.009120159577223614, 0.7701013939719883, 0.637856304892949], 
                 "Size": [1948.0, 891.5999999999999], 
                 "Far": 1000.0, 
                 "EDITOR_Far": 1000.0, 
@@ -21,11 +21,91 @@
                 "EDITOR_Near": 1.0
             }, 
             "Physics": {
-                "Enabled": false, 
-                "Gravity": [0.0, -9.8, 0.0]
+                "Enabled": true, 
+                "Gravity": [0.0, -9.800000190734863, 0.0]
             }, 
             "Items": {
                 "0": {
+                    "Class": "Model", 
+                    "Name": "Car", 
+                    "Description": "", 
+                    "Position": [0.28683197498321533, 1.0715477466583252, -0.05674925819039345], 
+                    "Size": [0.018707528710365295, 0.011624200269579887, 0.038379423320293427], 
+                    "Scale": [100.0, 100.0, 100.0], 
+                    "Rotation": [-0.9998477101325989, 0.0, -0.017452405765652657, 0.0, 0.0, 1.0, 0.0, 0.0, 0.017452405765652657, 0.0, -0.9998477101325989, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "Color": [1.0, 1.0, 1.0, 1.0], 
+                    "File": "Car/ToyCarCentered.gltf", 
+                    "Physics Enabled": true, 
+                    "Responsiveness": 0, 
+                    "Mass": 0.0, 
+                    "Friction": 0.0, 
+                    "Restitution": 0.0, 
+                    "Controller": {
+                        "Type": "Vehicle", 
+                        "Model": {
+                            "Faces": "-Z", 
+                            "Offset X": 4.656612873159682E-8, 
+                            "Offset Y": 0.07154776249080896, 
+                            "Offset Z": -2.384185791015519E-5
+                        }, 
+                        "Body": {
+                            "Mass": 800.0, 
+                            "Box Width": 1.68, 
+                            "Box Height": 0.35, 
+                            "Box Length": 2.76, 
+                            "Friction": 0.6, 
+                            "Linear Damping": 0.05, 
+                            "Angular Damping": 0.3
+                        }, 
+                        "Wheels": {
+                            "Drive": "Rear", 
+                            "Front Axle": 1.3, 
+                            "Rear Axle": -1.05, 
+                            "Side": 1.0, 
+                            "Height": 0.0, 
+                            "Radius": 0.23
+                        }, 
+                        "Suspension": {
+                            "Rest Length": 0.6, 
+                            "Stiffness": 10.0, 
+                            "Damping Compression": 1.8, 
+                            "Damping Relaxation": 1.4, 
+                            "Friction Slip": 3.0, 
+                            "Roll Influence": 0.0, 
+                            "Max Travel": 5.0, 
+                            "Max Force": 6000.0
+                        }, 
+                        "Driving": {
+                            "Engine Force": 3000.0, 
+                            "Reverse Force": 2000.0, 
+                            "Brake Force": 1500.0, 
+                            "Max Steering": 0.35, 
+                            "Steering Speed": 3.0, 
+                            "Throttle Speed": 2.0
+                        }, 
+                        "Camera": {
+                            "Follows": false, 
+                            "Behind": 12.0, 
+                            "Above": 5.0, 
+                            "Smoothing": 0.0, 
+                            "Angle": 0.0
+                        }
+                    }
+                }, 
+                "1": {
+                    "Class": "Model", 
+                    "Name": "Column 1", 
+                    "Description": "", 
+                    "Position": [-158.19432067871094, -33.551631927490234, 65.86207580566406], 
+                    "Size": [0.30000001192092896, 1.0, 0.30000001192092896], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/statue_column.obj", 
+                    "Physics Enabled": false
+                }, 
+                "2": {
                     "Class": "Model", 
                     "Name": "Column 1", 
                     "Description": "", 
@@ -41,7 +121,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "1": {
+                "3": {
                     "Class": "Model", 
                     "Name": "Column 1", 
                     "Description": "", 
@@ -57,7 +137,19 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "2": {
+                "4": {
+                    "Class": "Model", 
+                    "Name": "Column 2", 
+                    "Description": "", 
+                    "Position": [-157.30921936035156, -33.45979690551758, 82.08189392089844], 
+                    "Size": [0.30000001192092896, 1.0, 0.30000001192092896], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/statue_column.obj", 
+                    "Physics Enabled": false
+                }, 
+                "5": {
                     "Class": "Model", 
                     "Name": "Column 2", 
                     "Description": "", 
@@ -73,7 +165,19 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "3": {
+                "6": {
+                    "Class": "Model", 
+                    "Name": "Column 3", 
+                    "Description": "", 
+                    "Position": [-189.00286865234375, -33.28342819213867, -34.083953857421875], 
+                    "Size": [0.30000001192092896, 1.0, 0.30000001192092896], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [0.9998477101325989, 0.0, 0.017452405765652657, 0.0, 0.0, 1.0, 0.0, 0.0, -0.017452405765652657, 0.0, 0.9998477101325989, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/statue_column.obj", 
+                    "Physics Enabled": false
+                }, 
+                "7": {
                     "Class": "Model", 
                     "Name": "Column 3", 
                     "Description": "", 
@@ -89,7 +193,19 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "4": {
+                "8": {
+                    "Class": "Model", 
+                    "Name": "Column 4", 
+                    "Description": "", 
+                    "Position": [-203.67323303222656, -33.283512115478516, -33.88642883300781], 
+                    "Size": [0.30000001192092896, 1.0, 0.30000001192092896], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [0.9998477101325989, 0.0, 0.017452405765652657, 0.0, 0.0, 1.0, 0.0, 0.0, -0.017452405765652657, 0.0, 0.9998477101325989, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/statue_column.obj", 
+                    "Physics Enabled": false
+                }, 
+                "9": {
                     "Class": "Model", 
                     "Name": "Column", 
                     "Description": "", 
@@ -105,7 +221,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "5": {
+                "10": {
                     "Class": "Model", 
                     "Name": "Column", 
                     "Description": "", 
@@ -121,7 +237,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "6": {
+                "11": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 1", 
                     "Description": "", 
@@ -133,7 +249,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "7": {
+                "12": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 1", 
                     "Description": "", 
@@ -145,7 +261,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "8": {
+                "13": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 2", 
                     "Description": "", 
@@ -157,7 +273,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "9": {
+                "14": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 2", 
                     "Description": "", 
@@ -169,7 +285,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "10": {
+                "15": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 3", 
                     "Description": "", 
@@ -185,7 +301,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "11": {
+                "16": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 3", 
                     "Description": "", 
@@ -197,7 +313,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "12": {
+                "17": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 4", 
                     "Description": "", 
@@ -213,7 +329,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "13": {
+                "18": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 4", 
                     "Description": "", 
@@ -225,7 +341,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "14": {
+                "19": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 5", 
                     "Description": "", 
@@ -238,7 +354,7 @@
                     "Physics Enabled": false, 
                     "Responsiveness": 0
                 }, 
-                "15": {
+                "20": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 6", 
                     "Description": "", 
@@ -250,7 +366,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "16": {
+                "21": {
                     "Class": "Model", 
                     "Name": "Detailed Tree 7", 
                     "Description": "", 
@@ -262,7 +378,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "17": {
+                "22": {
                     "Class": "Model", 
                     "Name": "Detailed Tree Dark 1", 
                     "Description": "", 
@@ -274,7 +390,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed_dark.obj", 
                     "Physics Enabled": false
                 }, 
-                "18": {
+                "23": {
                     "Class": "Model", 
                     "Name": "Detailed Tree Dark 2", 
                     "Description": "", 
@@ -286,7 +402,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed_dark.obj", 
                     "Physics Enabled": false
                 }, 
-                "19": {
+                "24": {
                     "Class": "Model", 
                     "Name": "Detailed Tree Dark 3", 
                     "Description": "", 
@@ -298,7 +414,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed_dark.obj", 
                     "Physics Enabled": false
                 }, 
-                "20": {
+                "25": {
                     "Class": "Model", 
                     "Name": "Detailed Tree Dark 4", 
                     "Description": "", 
@@ -314,7 +430,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "21": {
+                "26": {
                     "Class": "Model", 
                     "Name": "Detailed Tree", 
                     "Description": "", 
@@ -326,7 +442,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_detailed.obj", 
                     "Physics Enabled": false
                 }, 
-                "22": {
+                "27": {
                     "Class": "Model", 
                     "Name": "Large Stone A", 
                     "Description": "", 
@@ -342,7 +458,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "23": {
+                "28": {
                     "Class": "Model", 
                     "Name": "Large Stone B", 
                     "Description": "", 
@@ -354,7 +470,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stone_largeB.obj", 
                     "Physics Enabled": false
                 }, 
-                "24": {
+                "29": {
                     "Class": "Model", 
                     "Name": "Large Stone D", 
                     "Description": "", 
@@ -370,7 +486,7 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "25": {
+                "30": {
                     "Class": "Model", 
                     "Name": "Large Stone E 1", 
                     "Description": "", 
@@ -382,7 +498,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stone_largeE.obj", 
                     "Physics Enabled": false
                 }, 
-                "26": {
+                "31": {
                     "Class": "Model", 
                     "Name": "Large Stone E 2", 
                     "Description": "", 
@@ -394,7 +510,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stone_largeE.obj", 
                     "Physics Enabled": false
                 }, 
-                "27": {
+                "32": {
                     "Class": "Model", 
                     "Name": "Large Stone E", 
                     "Description": "", 
@@ -406,7 +522,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stone_largeE.obj", 
                     "Physics Enabled": false
                 }, 
-                "28": {
+                "33": {
                     "Class": "Model", 
                     "Name": "Log", 
                     "Description": "", 
@@ -418,7 +534,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/log.obj", 
                     "Physics Enabled": false
                 }, 
-                "29": {
+                "34": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 1", 
                     "Description": "", 
@@ -430,7 +546,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "30": {
+                "35": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 2", 
                     "Description": "", 
@@ -442,7 +558,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "31": {
+                "36": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 3", 
                     "Description": "", 
@@ -454,7 +570,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "32": {
+                "37": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 4", 
                     "Description": "", 
@@ -466,7 +582,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "33": {
+                "38": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 5", 
                     "Description": "", 
@@ -478,7 +594,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "34": {
+                "39": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 6", 
                     "Description": "", 
@@ -490,7 +606,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "35": {
+                "40": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default A 7", 
                     "Description": "", 
@@ -502,7 +618,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultA.obj", 
                     "Physics Enabled": false
                 }, 
-                "36": {
+                "41": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default B 1", 
                     "Description": "", 
@@ -514,7 +630,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultB.obj", 
                     "Physics Enabled": false
                 }, 
-                "37": {
+                "42": {
                     "Class": "Model", 
                     "Name": "Pine Tree Default B", 
                     "Description": "", 
@@ -526,7 +642,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineDefaultB.obj", 
                     "Physics Enabled": false
                 }, 
-                "38": {
+                "43": {
                     "Class": "Model", 
                     "Name": "Pine Tree Round C 1", 
                     "Description": "", 
@@ -538,7 +654,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineRoundC.obj", 
                     "Physics Enabled": false
                 }, 
-                "39": {
+                "44": {
                     "Class": "Model", 
                     "Name": "Pine Tree Round C 2", 
                     "Description": "", 
@@ -550,7 +666,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineRoundC.obj", 
                     "Physics Enabled": false
                 }, 
-                "40": {
+                "45": {
                     "Class": "Model", 
                     "Name": "Pine Tree Round C", 
                     "Description": "", 
@@ -562,7 +678,7 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineRoundC.obj", 
                     "Physics Enabled": false
                 }, 
-                "41": {
+                "46": {
                     "Class": "Model", 
                     "Name": "Pine Tree Round E", 
                     "Description": "", 
@@ -574,53 +690,9 @@
                     "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/tree_pineRoundE.obj", 
                     "Physics Enabled": false
                 }, 
-                "42": {
+                "47": {
                     "Class": "Model", 
-                    "Name": "Stump Round 1", 
-                    "Description": "", 
-                    "Position": [-108.1357421875, 0.020075971260666847, 138.9130401611328], 
-                    "Size": [0.3212954103946686, 0.20649999380111694, 0.3709999918937683], 
-                    "Scale": [4.5, 4.5, 4.5], 
-                    "Rotation": [0.3420201539993286, 0.0, -0.9396926164627075, 0.0, 0.0, 1.0, 0.0, 0.0, 0.9396926164627075, 0.0, 0.3420201539993286, 0.0, 0.0, 0.0, 0.0, 1.0], 
-                    "Type": 0, 
-                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stump_round.obj", 
-                    "Physics Enabled": false
-                }, 
-                "43": {
-                    "Class": "Model", 
-                    "Name": "Wooden Fence Double Center 1", 
-                    "Description": "", 
-                    "Position": [23.06714630126953, 3.783792495727539, -31.226171493530273], 
-                    "Size": [1.0, 0.34502729773521423, 0.059863507747650146], 
-                    "Scale": [4.0, 4.0, 4.0], 
-                    "Rotation": [-0.2079116851091385, 0.0, 0.9781476259231567, 0.0, 0.0, 1.0, 0.0, 0.0, -0.9781476259231567, 0.0, -0.2079116851091385, 0.0, 0.0, 0.0, 0.0, 1.0], 
-                    "Type": 0, 
-                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/fence_planksDouble.obj", 
-                    "Physics Enabled": true, 
-                    "Responsiveness": 0, 
-                    "Mass": 0.0, 
-                    "Friction": 0.0, 
-                    "Restitution": 0.0
-                }, 
-                "44": {
-                    "Class": "Model", 
-                    "Name": "Wooden Fence Double Center 2", 
-                    "Description": "", 
-                    "Position": [22.391263961791992, 3.347163438796997, -39.330718994140625], 
-                    "Size": [1.0, 0.34502729773521423, 0.059863507747650146], 
-                    "Scale": [4.0, 4.0, 4.0], 
-                    "Rotation": [-0.2079116851091385, 0.0, 0.9781476259231567, 0.0, 0.0, 1.0, 0.0, 0.0, -0.9781476259231567, 0.0, -0.2079116851091385, 0.0, 0.0, 0.0, 0.0, 1.0], 
-                    "Type": 0, 
-                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/fence_planksDouble.obj", 
-                    "Physics Enabled": true, 
-                    "Responsiveness": 0, 
-                    "Mass": 0.0, 
-                    "Friction": 0.0, 
-                    "Restitution": 0.0
-                }, 
-                "45": {
-                    "Class": "Model", 
-                    "Name": "Wooden Fence Double Center", 
+                    "Name": "Road Closed Fence (Center)", 
                     "Description": "", 
                     "Position": [22.983396530151367, 3.5175628662109375, -35.25580596923828], 
                     "Size": [1.0, 0.34502729773521423, 0.059863507747650146], 
@@ -634,7 +706,51 @@
                     "Friction": 0.0, 
                     "Restitution": 0.0
                 }, 
-                "46": {
+                "48": {
+                    "Class": "Model", 
+                    "Name": "Road Closed Fence (Left)", 
+                    "Description": "", 
+                    "Position": [23.71889877319336, 4.238510608673096, -31.307411193847656], 
+                    "Size": [1.0, 0.34502729773521423, 0.059863507747650146], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [-0.2079116851091385, 0.0, 0.9781476259231567, 0.0, 0.0, 1.0, 0.0, 0.0, -0.9781476259231567, 0.0, -0.2079116851091385, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/fence_planksDouble.obj", 
+                    "Physics Enabled": true, 
+                    "Responsiveness": 0, 
+                    "Mass": 0.0, 
+                    "Friction": 0.0, 
+                    "Restitution": 0.0
+                }, 
+                "49": {
+                    "Class": "Model", 
+                    "Name": "Road Closed Fence (Right)", 
+                    "Description": "", 
+                    "Position": [22.1195068359375, 3.1590278148651123, -39.37879943847656], 
+                    "Size": [1.0, 0.34502729773521423, 0.059863507747650146], 
+                    "Scale": [4.0, 4.0, 4.0], 
+                    "Rotation": [-0.2079116851091385, 0.0, 0.9781476259231567, 0.0, 0.0, 1.0, 0.0, 0.0, -0.9781476259231567, 0.0, -0.2079116851091385, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/fence_planksDouble.obj", 
+                    "Physics Enabled": true, 
+                    "Responsiveness": 0, 
+                    "Mass": 0.0, 
+                    "Friction": 0.0, 
+                    "Restitution": 0.0
+                }, 
+                "50": {
+                    "Class": "Model", 
+                    "Name": "Stump Round 1", 
+                    "Description": "", 
+                    "Position": [-108.1357421875, 0.020075971260666847, 138.9130401611328], 
+                    "Size": [0.3212954103946686, 0.20649999380111694, 0.3709999918937683], 
+                    "Scale": [4.5, 4.5, 4.5], 
+                    "Rotation": [0.3420201539993286, 0.0, -0.9396926164627075, 0.0, 0.0, 1.0, 0.0, 0.0, 0.9396926164627075, 0.0, 0.3420201539993286, 0.0, 0.0, 0.0, 0.0, 1.0], 
+                    "Type": 0, 
+                    "File": "Resources/Tilesets3D/kenney_natureKit_2.1/Models/OBJ format/stump_round.obj", 
+                    "Physics Enabled": false
+                }, 
+                "51": {
                     "Class": "Terrain", 
                     "Name": "Terrain", 
                     "Description": "Ground for the scene, made of height map regions. It starts flat, 128 by 128 units.", 
@@ -675,11 +791,19 @@
             }, 
             "Physics": {
                 "Enabled": false, 
-                "Gravity": [0.0, -9.8]
+                "Gravity": [0.0, -9.800000190734863]
             }, 
             "Items": {
 
             }
+        }
+    }, 
+    "Custom Models": {
+        "0": {
+            "Name": "ToyCarCentered", 
+            "File": "Car/ToyCarCentered.gltf", 
+            "Scale": 52.0, 
+            "Description": "A model from Car/ToyCarCentered.gltf. It is 0.038 units long, so it starts 52.0 times larger. Change Scale in Properties."
         }
     }
 }

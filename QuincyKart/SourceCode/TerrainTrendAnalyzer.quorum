@@ -12,10 +12,21 @@ class TerrainTrendAnalyzer
     
     // Values used for describing how shallow or severe an incline is during slope descriptions.
     // Values below the slight threshold are considered flat.
-    number slightThreshold = 0.06
+    number slightThreshold = 0.04
     number steepThreshold = 0.2
     number sheerThreshold = 0.6
-    number smallFeatureDistanceThreshold = 10
+    number smallFeatureDistanceThreshold = 8
+    
+    public constant integer FLAT = 0
+    public constant integer SLIGHT_INCLINE = 1
+    public constant integer SLIGHT_DECLINE = 2
+    public constant integer STEEP_INCLINE = 3
+    public constant integer STEEP_DECLINE = 4
+    public constant integer SHEER_INCLINE = 5
+    public constant integer SHEER_DECLINE = 6
+    
+    // The name of the world units, for textual descriptions
+    text unitName = "meters"
     
     action Create(TerrainData data)
         terrain = data
@@ -31,12 +42,234 @@ class TerrainTrendAnalyzer
 2. Three segment valleys: Describe distance to valley and its size. If the valley is small, include details of following ascent.
 3. Mountain-Tops: Steep slope up into steep slope down. If feature is small, describe as ridge.
 */
-        
-        if segments:GetSize() >= 3
+        if segments:GetSize() = 1
+            
         end
         
+        if segments:GetSize() >= 3
+            SlopeSegment segment1 = segments:Get(0)
+            //text startText = SlopeToInclineText(segment1) + " " + segment1:GetDistance() + " " + unitName
+            text startText = SlopeToInclineText(segment1)
+            integer startType = GetSlopeType(segment1)
+            
+            boolean hasInclines = false
+            boolean hasDeclines = false
+            boolean hasFlats = false
+            
+            boolean hillViable = true
+            boolean valleyViable = true
+            integer lastType = -1
+            
+            SlopeSegment terminatingSegment = undefined
+            boolean mergingWithStart = true
+            number distance = segment1:GetDistance()
+            integer i = 1
+            repeat while i < segments:GetSize() and terminatingSegment = undefined
+                SlopeSegment segment = segments:Get(i)
+                integer type = GetSlopeType(segment)
+                if mergingWithStart
+                    if type = startType
+                        distance = distance + segment:GetDistance()
+                    else
+                        startText = startText + " " + distance + " " + unitName
+                        distance = 0
+                        mergingWithStart = false
+                    end
+                end
+                
+                // Note this is a separate if, not part of an else, because we want to enter here in the same loop if we failed the merge check above.
+                if not mergingWithStart
+                    if IsTerminatingSegment(segment)
+                        terminatingSegment = segment
+                    else
+                        boolean incline = IsIncline(type)
+                        boolean decline = IsDecline(type)
+                        boolean flat = not (incline or decline)
+                        
+                        // Hills start with inclines. This can't be a hill if we have declines or flats before any inclines.
+                        if hasInclines = false and decline or flat
+                            hillViable = false
+                        end
+                        // This can't be a hill if we've already started declining and we get a new incline.
+                        if hasInclines and hasDeclines and incline
+                            hillViable = false
+                        end
+                        
+                        // Valleys start with declines. This can't be a valley if we start with an incline or flat.
+                        if hasDeclines = false and incline or flat
+                            valleyViable = false
+                        end
+                        // This can't be a valley if we've already started ascending and start declining again.
+                        if hasDeclines and hasInclines and decline
+                            valleyViable = false
+                        end
+                        
+                        if incline
+                            hasInclines = true
+                        elseif decline
+                            hasDeclines = true
+                        else
+                            hasFlats = true
+                        end
+                        
+                        distance = distance + segment:GetDistance()
+                    end
+                end
+                
+                i = i + 1
+            end
+            
+            // In this case, all segments were in the same category as the first. Finalize the start info and return it.
+            if mergingWithStart
+                startText = startText + " " + distance + " " + unitName
+                return startText
+                end
+            
+            if terminatingSegment not= undefined
+                integer type = GetSlopeType(terminatingSegment)
+                text endLandmark = "mountain"
+                if IsDecline(type)
+                    endLandmark = "drop"
+                end
+                
+                // It's possible that all segments were merged except for the terminating one. In this case, the mid-distance is 0.
+                if distance = 0
+                    return startText + " then " + endLandmark
+                    
+                    // In this case, we have a middle section to describe between the start and terminating segments.
+                else
+                    text midLandmark = "continue"
+                    if hasInclines and hasDeclines
+                        if hillViable
+                            midLandmark = "hill"
+                        elseif valleyViable
+                            midLandmark = "valley"
+                        else
+                            midLandmark = "rolling hills"
+                        end
+                    elseif hasInclines
+                        midLandmark = "inclining"
+                    elseif hasDeclines
+                        midLandmark = "declining"
+                    elseif hasFlats
+                        midLandmark = "flat"
+                    end
+                    
+                    return startText + " to " + midLandmark + " " + distance + " " + unitName + " then " + endLandmark
+                end
+                
+            else
+                // In this case, we have no terminating segment, but we do have a middle landmark.
+                text midLandmark = "continue"
+                    if hasInclines and hasDeclines
+                        if hillViable
+                            midLandmark = "hill"
+                        elseif valleyViable
+                            midLandmark = "valley"
+                        else
+                            midLandmark = "rolling hills"
+                        end
+                    elseif hasInclines
+                        midLandmark = "inclining"
+                    elseif hasDeclines
+                        midLandmark = "declining"
+                    elseif hasFlats
+                        midLandmark = "flat"
+                    end
+                    
+                    return startText + " then " + midLandmark + " " + distance + " " + unitName
+            end
+            
+        end
         
-        return ""
+        if segments:GetSize() = 2
+            SlopeSegment segment1 = segments:Get(0)
+            SlopeSegment segment2 = segments:Get(1)
+            text startText = SlopeToInclineText(segment1) + " " + segment1:GetDistance() + " " + unitName
+            text endText = " into " + SlopeToInclineText(segment2)
+            return startText + endText
+        end
+        
+        // This case only occurs if there's only one segment.
+        SlopeSegment segment = segments:Get(0)
+            return SlopeToInclineText(segment) + " " + segment:GetDistance() + " " + unitName
+    end
+    
+    action GetSlopeType(SlopeSegment segment) returns integer
+        number slope = segment:GetSlope()
+        integer declineOffset = 0
+        if slope < 0
+            declineOffset = 1
+        end
+        slope = math:AbsoluteValue(slope)
+        
+        if slope < slightThreshold
+            return FLAT
+        elseif slope < steepThreshold
+            return SLIGHT_INCLINE + declineOffset
+        elseif slope < sheerThreshold
+            return STEEP_INCLINE + declineOffset
+        else
+            return SHEER_INCLINE + declineOffset
+        end
+    end
+    
+    private action IsIncline(integer slopeType) returns boolean
+        return (slopeType mod 2) = 1 and (slopeType > 0)
+    end
+    
+    private action IsDecline(integer slopeType) returns boolean
+        return (slopeType mod 2) = 0 and (slopeType > 0)
+end
+    
+    action SlopeToInclineText(SlopeSegment segment) returns text
+        number slope = segment:GetSlope()
+        boolean ascending = (slope > 0)
+        slope = math:AbsoluteValue(slope)
+        
+        integer type = GetSlopeType(segment)
+        if type = FLAT
+            return "flat"
+        elseif type = SLIGHT_INCLINE
+            return "slight incline"
+        elseif type = SLIGHT_DECLINE
+            return "slight decline"
+        elseif type = STEEP_INCLINE
+            return "steep incline"
+        elseif type = STEEP_DECLINE
+            return "steep decline"
+        elseif type = SHEER_INCLINE
+            return "vertical climb"
+        elseif type = SHEER_DECLINE
+            return "vertical drop"
+        else
+            return "unknown"
+        end
+        
+        //text incline = " decline"
+        //if ascending
+            //incline = " incline"
+        //end
+        //
+        //if slope < slightThreshold
+            //return "flat"
+        //elseif slope < steepThreshold
+            //return "slight" + incline
+        //elseif slope < sheerThreshold
+            //return "steep" + incline
+        //else
+            //if ascending
+                //return "vertical climb"
+            //else
+                //return "vertical drop"
+            //end
+        //end
+        
+    end
+    
+    action IsTerminatingSegment(SlopeSegment segment) returns boolean
+        number slope = segment:GetSlope()
+        return (math:AbsoluteValue(slope)) >= sheerThreshold
     end
     
     /*Returns an array of slope segments from a given direction away from an observer position. A segment is generated by sampled height points on the given TerrainData.
@@ -80,7 +313,6 @@ requested number of segments, or if it reaches the end of the terrain. If the ma
             if heights:GetSize() <= i
                 number currentX = startPosition:GetX() + direction2D:GetX() * i
             number currentZ = startPosition:GetZ() + direction2D:GetY() * i
-                output "i = " + i + ", coords: " + currentX + ", " + currentZ
             terrainEnded = not TerrainHasSamples(currentX, currentZ)
             if not terrainEnded
                 currentY = GetTerrainHeight(currentX, currentZ)
@@ -175,7 +407,6 @@ requested number of segments, or if it reaches the end of the terrain. If the ma
                 baselineSlopeReady = false
                 baselineSlopeStartIndex = i
                 
-                output "Adding segment."
                 segments:Add(currentSegment)
                 currentSegment = undefined
             else
@@ -196,7 +427,6 @@ requested number of segments, or if it reaches the end of the terrain. If the ma
                     currentSegment:SetSlope(CalculateSlope(currentSegment:GetStartY(), currentSegment:GetEndY(), currentSegment:GetDistance()))
             
             segments:Add(currentSegment)
-            output "Added final segment."
         end
         
         return segments

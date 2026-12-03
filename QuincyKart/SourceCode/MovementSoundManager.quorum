@@ -51,6 +51,7 @@ class MovementSoundManager
     
     action Update(number seconds, Item3D player, Array<number> terrainWeights)
         number speed = player:GetLinearVelocity():Length()
+        //output "Speed = " + speed
         number targetPercent = speed / maxSpeed
         if targetPercent > 1
             targetPercent = 1
@@ -62,6 +63,7 @@ class MovementSoundManager
         repeat while i < terrainAudios:GetSize()
             Audio audio = terrainAudios:Get(i)
             number weight = terrainWeights:Get(i)
+            //output "Weight " + i + ": " + weight
             if weight <= MINIMUM_WEIGHT_THRESHOLD or speed < MINIMUM_SPEED_THRESHOLD
                 if audio:IsPlaying()
                     audio:Stop()
