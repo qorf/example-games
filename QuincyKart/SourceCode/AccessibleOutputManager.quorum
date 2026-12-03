@@ -1,0 +1,59 @@
+use Libraries.Interface.Events.FocusListener
+use Libraries.Interface.Item3D
+use Libraries.Interface.Item
+use Libraries.Interface.Events.FocusEvent
+
+class AccessibleOutputManager is FocusListener
+    
+    Main main = undefined
+    Item3D currentDummy = undefined
+    
+    boolean outputAlerts = true
+    
+    action Create(Main main)
+        me:main = main
+    end
+    
+    private action CreateDummy(text name, text description) returns Item3D
+        Item3D dummy
+        dummy:SetFocusable(true)
+        dummy:SetAccessibilityCode(dummy:parent:Item:ITEM)
+        dummy:SetName(name)
+        dummy:SetDescription(description)
+        return dummy
+    end
+    
+    action LostFocus(FocusEvent event)
+        Item lostFocus = event:GetLastFocus()
+        if lostFocus:Equals(currentDummy)
+            main:Remove(currentDummy)
+            currentDummy = undefined
+        end
+    end
+    
+    action Alert(text message)
+        Alert(message, "")
+    end
+    
+    action Alert(text name, text description)
+        Item currentFocus = main:GetFocus()
+        
+        Item3D dummy = CreateDummy(name, description)
+        if currentFocus not= undefined
+            dummy:SetNextFocus(currentFocus:GetNextFocus())
+            dummy:SetPreviousFocus(currentFocus:GetPreviousFocus())
+        end
+        
+        main:Add(dummy)
+        dummy:Focus()
+        
+        if outputAlerts
+            text message = name
+            if description not= undefined
+                message = message + ": " + description
+            end
+            output message
+        end
+    end
+    
+end
