@@ -24,6 +24,7 @@ use Libraries.Game.Graphics.Color
 use Libraries.Game.Graphics.Worlds.TerrainMaterial
 use Libraries.Game.Graphics.Models.Data.Material
 use Libraries.Game.Scenes.SceneController
+use Libraries.Interface.Item
 
 /*
     This is a default class for creating a game in Quorum. Note that the Main 
@@ -41,6 +42,7 @@ class Main is Game, KeyboardListener
     TerrainTrendAnalyzer slopeChecker
     
     MovementSoundManager moveSoundManager
+    AccessibleOutputManager accessibleOutput
     
     number cameraBehind = 12
     number cameraAbove = 5
@@ -54,8 +56,6 @@ class Main is Game, KeyboardListener
     Label terrainLabel
     
     on create
-        //playerDirection:Set(1, 0, 0)
-        //cameraFollowDistance:Set(0, 3, 6)
         SetScreenSize(1800, 1200)
     end
     
@@ -73,6 +73,7 @@ class Main is Game, KeyboardListener
     */
     action CreateGame
         moveSoundManager:Create()
+        accessibleOutput:Create(me)
         
         AddKeyboardListener(me)
         
@@ -89,7 +90,11 @@ class Main is Game, KeyboardListener
         //BuildVehicle()
         SceneController value = GetSceneController("Car")
         chassis = value:GetBody()
+        chassis:SetName("Car")
+        chassis:SetFocusable(true)
+        chassis:SetAccessibilityCode(chassis:parent:Item:ITEM)
         output "Chassis: " + chassis:GetName()
+        chassis:Focus()
         
         terrain = cast(TerrainItem, FindItem3DByName("Terrain"))
         
@@ -101,93 +106,14 @@ class Main is Game, KeyboardListener
         terrainLabel:SetColor(color:White())
         
         slopeChecker:Create(terrain:GetWorldTerrain():GetData())
+        
+        moveSoundManager:PlayMusic()
     end
     
-    //action BuildChassis
-        //// The ToyCar model (Car/ToyCarCentered.gltf) is a copy of
-        //// Car/ToyCar.gltf without the blanket the toy sits on, and with its
-        //// origin moved to the centre of the body's box, since a collision box
-        //// is centred on its item. Its wheels are part of the body, so they
-        //// are drawn but do not turn. The vehicle's wheels are invisible rays.
-        //chassis:Load("Car/ToyCarCentered.gltf")
-//
-        //// The toy is about 4 cm long. This scale makes its wheels 0.4 in
-        //// radius, the size the suspension was tuned for.
-        //chassis:SetScale(152, 152, 152)
-//
-        //// The size in the model's own units, before scaling. It is set by
-        //// hand because a loaded model can measure itself too small, and the
-        //// layer culls by it. It is a little taller than the body, so the
-        //// tires are inside it.
-        //chassis:SetDimensions(0.019, 0.0135, 0.0385)
-//
-        //// Physics uses a box around the body, in world units. It is set after
-        //// SetScale, which would otherwise scale it too.
-        //Box shape
-        //shape:Set(2.82, 1.55, 5.84)
-        //chassis:SetShape(shape)
-//
-        //chassis:EnablePhysics(true)
-        //chassis:SetResponsive()
-        //chassis:SetMass(800)
-        //chassis:SetFriction(0.6)
-        //chassis:SetRestitution(0)
-        //chassis:SetLinearDamping(0.05)
-        //chassis:SetAngularDamping(0.8)
-        //chassis:SetName("Vehicle Chassis")
-        //Add(chassis)
-    //end
-    
-    //action BuildVehicle
-        //vehicle:SetChassis(chassis)
-        //// The wheels are placed where the ToyCar's wheels are, measured from
-        //// the centre of its body: 1.12 to each side, 2.06 ahead and 1.58
-        //// behind, with their centres 0.59 below. The springs sag about
-        //// 9.8 / (4 * 20) = 0.12 under the car, so with a rest length of 0.4
-        //// the hard points sit 0.59 - (0.4 - 0.12) = 0.31 below the centre,
-        //// which puts the tires on the ground at rest. Tune this by eye. The
-        //// wheels are about as far out as the body's centre is above the
-        //// ground, so the car only tips on slopes steeper than about 45
-        //// degrees.
-        //vehicle:Add(AddWheel(MakeVector(-1.12, -0.31, 2.06), true))
-        //vehicle:Add(AddWheel(MakeVector(1.12, -0.31, 2.06), true))
-        //vehicle:Add(AddWheel(MakeVector(-1.12, -0.31, -1.58), false))
-        //vehicle:Add(AddWheel(MakeVector(1.12, -0.31, -1.58), false))
-        //GetCurrentLayer3D():Add(vehicle)
-//
-        //// The movement behavior drives the vehicle from the arrow keys, with the
-        //// space bar as the brake. No drive wheels are chosen, so all four
-        //// wheels drive, which helps on hills.
-        //movement:SetVehicle(vehicle)
-        //movement:SetEngineForce(3000)
-        //movement:SetReverseForce(2000)
-        //movement:SetMaximumSteering(0.45)
-        //chassis:AddBehavior(movement)
-    //end
-    
-    //action AddWheel(Vector3 connection, boolean frontWheel) returns Suspension
-        //// The wheel has no visual item. The car's drawn wheels are part of
-        //// its body.
-        //Suspension wheel
-        //wheel:SetConnectionPoint(connection)
-        //wheel:SetDirection(MakeVector(0, -1, 0))
-        //wheel:SetAxle(MakeVector(1, 0, 0))
-        //wheel:SetRestLength(0.4)
-        //wheel:SetRadius(0.4)
-        //wheel:SetSteeringEnabled(frontWheel)
-        //// Softer than the flat-ground demo, so the wheels soak up bumps instead
-        //// of bouncing the chassis over them. The grip is close to Bullet's
-        //// default, so the tires slide before the vehicle tips over.
-        //wheel:SetSuspensionStiffness(20)
-        //wheel:SetDampingCompression(2.5)
-        //wheel:SetDampingRelaxation(2.0)
-        //wheel:SetFrictionSlip(10)
-        //// Apply the tires' sideways push almost level with the chassis center
-        //// instead of at the ground, so turning and side slopes barely roll the
-        //// vehicle. 1 would push at the ground; 0 removes the rolling entirely.
-        //wheel:SetRollInfluence(0.02)
-        //return wheel
-    //end
+    action ResetFocus
+        // NYI: Focus the car with instructions on what to do
+        SetFocus(undefined)
+    end
     
     action MakeVector(number x, number y, number z) returns Vector3
         Vector3 result
@@ -246,7 +172,7 @@ class Main is Game, KeyboardListener
         //camera:SetUp(0, 1, 0)
         
         if monitor:IsKeyPressed(keys:R)
-            ResetVehicle()
+            //ResetVehicle()
         end
         
         Math math
@@ -306,11 +232,12 @@ class Main is Game, KeyboardListener
             //output "Player is at " + player:GetGlobalPosition():ToText()
             //output "Camera is at " + camera:GetPosition():ToText()
             //ReportTerrain()
-        elseif keys:keyCode = keys:T
+        elseif keys:keyCode = keys:NUM_1
             Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
         Vector3 forward = basis:GetColumn(2)
 
-            Array<SlopeSegment> segments = slopeChecker:GetSlopeSegments(chassis:GetGlobalPosition(), forward, 200, 12, 0.5, 2)
+            Array<SlopeSegment> segments = slopeChecker:GetSlopeSegments(chassis:GetGlobalPosition(), forward)
+            
             // The commented code below can be used to more closely inspect the slope segments found by the terrain analyzer.
             //integer i = 0
             //repeat while i < segments:GetSize()
@@ -318,7 +245,23 @@ class Main is Game, KeyboardListener
                 //output i + ": " + segment:GetSlope() + ", " + segment:GetDistance()
                 //i = i + 1
             //end
-            output slopeChecker:DescribeSegments(segments)
+            
+            accessibleOutput:Alert(slopeChecker:DescribeSegments(segments))
+        elseif keys:keyCode = keys:NUM_2
+            TerrainSurveyDummy surveyDummy
+            
+Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
+        Vector3 forward = basis:GetColumn(2)
+            surveyDummy:CreateRootNode(slopeChecker, chassis:GetGlobalPosition(), forward)
+            
+            Add(surveyDummy)
+            surveyDummy:Focus()
+        elseif keys:keyCode = keys:R
+            ResetVehicle()
+        elseif keys:keyCode = keys:M
+            moveSoundManager:ToggleMusic()
+        elseif keys:keyCode = keys:ESCAPE
+            chassis:Focus()
         end
         
     end

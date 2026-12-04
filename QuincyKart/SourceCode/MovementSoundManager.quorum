@@ -9,6 +9,7 @@ class MovementSoundManager
     Audio rockMove
     Audio roadMove
     Audio engineSound
+    Audio music
     
     constant text AUDIO_FILE_SOURCE = "Resources/Audio/"
     constant text ROCK_PATH = AUDIO_FILE_SOURCE + "rockCrunch.ogg"
@@ -16,6 +17,7 @@ class MovementSoundManager
     constant text ROAD_PATH = AUDIO_FILE_SOURCE + "roadSound.ogg"
     constant text GRASS_PATH = AUDIO_FILE_SOURCE + "grassRustle.ogg"
     constant text ENGINE_PATH = AUDIO_FILE_SOURCE + "engineSound.ogg"
+    constant text MUSIC_PATH = AUDIO_FILE_SOURCE + "punch-deck-ethereal.ogg"
     
     Array<Audio> terrainAudios
     
@@ -27,6 +29,8 @@ class MovementSoundManager
     number maxVolume = 1
     number minPitch = 0.4
     number maxPitch = 1.6
+    
+    number musicVolume = 0.3
     
     on create
         terrainAudios:Add(rockMove)
@@ -41,12 +45,36 @@ class MovementSoundManager
         roadMove:Load(ROAD_PATH)
         grassMove:Load(GRASS_PATH)
         engineSound:Load(ENGINE_PATH)
+        music:Load(MUSIC_PATH)
         
         rockMove:EnableLooping()
         gravelMove:EnableLooping()
         roadMove:EnableLooping()
         grassMove:EnableLooping()
         engineSound:EnableLooping()
+        music:EnableLooping()
+        
+    end
+    
+    action ToggleMusic
+        if music:IsPlaying()
+            StopMusic()
+        else
+            PlayMusic()
+        end
+    end
+    
+    action PlayMusic
+        if music:IsPlaying() = false
+            music:Play()
+        end
+        music:SetVolume(musicVolume)
+    end
+    
+    action StopMusic
+        if music:IsPlaying()
+            music:Stop()
+        end
     end
     
     action Update(number seconds, Item3D player, Array<number> terrainWeights)

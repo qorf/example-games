@@ -1,0 +1,244 @@
+use Libraries.Interface.Item
+use Libraries.Interface.Item3D
+use Libraries.Containers.Array
+use Libraries.Game.Layer3D
+use Libraries.Game.GameStateManager
+use Libraries.Game.Game
+use Libraries.Compute.Vector3
+
+class TerrainSurveyDummy is Item3D
+    
+    TerrainSurveyDummy rootNode = undefined
+    Array<TerrainSurveyDummy> childNodes
+    
+    on create
+        SetFocusable(true)
+        SetAccessibilityCode(parent:Item:ITEM)
+    end
+    
+    action CreateRootNode(TerrainTrendAnalyzer slopeChecker, Vector3 startPosition, Vector3 startDirection)
+        Array<text> directions
+        directions:Add("Forward")
+        directions:Add("Forward-Right")
+        directions:Add("Right")
+        directions:Add("Back-Right")
+        directions:Add("Back")
+        directions:Add("Back-Left")
+        directions:Add("Left")
+        directions:Add("Forward-Left")
+        
+        Array<Array<SlopeSegment>> segmentArrays
+        
+        Item3D lastNode = undefined
+        number angleOffset = 45
+        integer i = 0
+        repeat while i < 8
+            Vector3 direction
+            direction:Set(startDirection)
+            direction:Rotate(angleOffset * i, 0, 1, 0)
+            
+            Array<SlopeSegment> segments = slopeChecker:GetSlopeSegments(startPosition, direction)
+            segmentArrays:Add(segments)
+            
+            TerrainSurveyDummy node
+            node:CreateChildNode(me, directions:Get(i), slopeChecker:DescribeSegments(segments))
+            childNodes:Add(node)
+            
+            if lastNode not= undefined
+                lastNode:SetNextFocus(node)
+                node:SetPreviousFocus(lastNode)
+            end
+            if i = 7
+                node:SetNextFocus(childNodes:Get(0))
+                childNodes:Get(0):SetPreviousFocus(node)
+            end
+            lastNode = node
+            
+            i = i + 1
+        end
+        
+        SetName(DescribeRootTerrain(slopeChecker, segmentArrays, directions))
+        
+        SetNextFocus(childNodes:GetFromFront())
+        SetPreviousFocus(childNodes:GetFromEnd())
+        
+        // After performing all initialization, if this was added to the Game before it was initialized,
+        // manually set the layer again to ensure that children are added to the game as well.
+        if GetLayer() not= undefined
+            SetLayer(GetLayer())
+        end
+    end
+    
+    private action DescribeRootTerrain(TerrainTrendAnalyzer slopeChecker, Array<Array<SlopeSegment>> segmentArrays, Array<text> directionNames) returns text
+        integer flatCount = 0
+        integer inclineCount = 0
+        integer declineCount = 0
+        
+        constant integer FLAT =  0
+        constant integer INCLINE = 1
+        constant integer DECLINE = 2
+        integer lastType = -1
+        
+        Array<integer> fanStartIndices
+        integer i = 0
+        repeat while i < segmentArrays:GetSize()
+            SlopeSegment segment = segmentArrays:Get(i):Get(0)
+            integer type = FLAT
+            if slopeChecker:IsIncline(segment)
+                inclineCount = inclineCount + 1
+                type = INCLINE
+            elseif slopeChecker:IsDecline(segment)
+                declineCount = declineCount + 1
+                type = DECLINE
+            else
+                flatCount = flatCount + 1
+            end
+            
+            if lastType not= type
+                fanStartIndices:Add(i)
+            end
+            lastType = type
+            
+            i = i + 1
+        end
+        
+        integer majorityType = FLAT
+        text startText = "On flat land"
+        if inclineCount > flatCount and inclineCount > declineCount
+            startText = "In a valley"
+            majorityType = INCLINE
+        elseif declineCount > flatCount and declineCount > flatCount
+            startText = "On a summit"
+            majorityType = DECLINE
+        end
+        
+        text fans = ""
+        if fanStartIndices:GetSize() > 1
+            // Before we begin, we need to check if a fan loops around from the last segment in the array to the first
+            SlopeSegment finalSegment = segmentArrays:GetFromEnd():Get(0)
+                    SlopeSegment firstSegment = segmentArrays:GetFromFront():Get(0)
+                    boolean inclines = slopeChecker:IsIncline(finalSegment) and slopeChecker:IsIncline(firstSegment)
+                    boolean declines = slopeChecker:IsDecline(finalSegment) and slopeChecker:IsDecline(firstSegment)
+                    boolean loops = inclines or declines or (inclines = false and declines = false)
+            
+            Array<text> fanDescriptions
+            i = 0
+            repeat while i < fanStartIndices:GetSize()
+                integer fanStart = fanStartIndices:Get(i)
+                integer fanEnd = 0
+                // If the first fan connects to the final fan, then we measure that all together.
+                if i = 0 and loops
+                    fanStart = fanStartIndices:GetFromEnd()
+                    fanEnd = fanStartIndices:Get(1) - 1
+                elseif i = fanStartIndices:GetSize() - 1 and loops
+                    // Do nothing -- the final fan was already handled as part of the first iteration
+                else
+                    if i = fanStartIndices:GetSize() - 1
+                        fanEnd = segmentArrays:GetSize() - 1
+                    else
+                        fanEnd = fanStartIndices:Get(i + 1) - 1
+                    end
+                end
+                
+                // We don't record if this is the final fan and it loops, because the final fan was already handled as part of the first iteration since they connect
+                if not (i = fanStartIndices:GetSize() - 1 and loops)
+                    // We only record the fan description if it's a different terrain type than the majority.
+                    SlopeSegment segment = segmentArrays:Get(fanStart):Get(0)
+                    text typeText = "flat land"
+                    integer type = FLAT
+            if slopeChecker:IsIncline(segment)
+                        typeText = "inclines"
+                type = INCLINE
+            elseif slopeChecker:IsDecline(segment)
+                        typeText = "declines"
+                type = DECLINE
+            end
+                    
+                    if type not= majorityType
+                        text fanResult = typeText
+                        if fanStart = fanEnd
+                            fanResult = fanResult + " to the " + directionNames:Get(fanStart)
+                        else
+                            fanResult = fanResult + " from " + directionNames:Get(fanStart) + " to " + directionNames:Get(fanEnd)
+                        end
+                        fanDescriptions:Add(fanResult)
+                    end
+                end
+                
+                i = i + 1
+            end
+            
+            if not fanDescriptions:IsEmpty()
+                fans = " with "
+                i = 0
+                repeat while i < fanDescriptions:GetSize()
+                    if i = fanDescriptions:GetSize() - 1 and fanDescriptions:GetSize() > 1
+                        fans = fans + "and "
+                    end
+                    
+                    fans = fans + fanDescriptions:Get(i)
+                    
+                    if fanDescriptions:GetSize() >= 2 and i < fanDescriptions:GetSize() - 1
+                        fans = fans + ", "
+                    end
+                    
+                    i = i + 1
+                end
+            end
+            
+        end
+        
+        text instructions = ". Use the tab keys for more details about each direction."
+        
+        return startText + fans + instructions
+    end
+    
+    action CreateChildNode(TerrainSurveyDummy parentNode, text directionName, text slopeDescription)
+        rootNode = parentNode
+        SetName(directionName + " " + slopeDescription)
+    end
+    
+    action SetLayer(Layer3D layer)
+        parent:Item3D:SetLayer(layer)
+        // This happens when the item is removed.
+        // When any of the parts of the dummy tree are removed from the Game, the whole thing needs to be removed.
+        if layer = undefined
+            GameStateManager manager
+            Game game = manager:GetGame()
+            // If this is the root node, try to remove all the children.
+            if childNodes:IsEmpty() = false
+                repeat until childNodes:IsEmpty()
+                    Item3D item = childNodes:RemoveFromFront()
+                    game:Remove(item)
+                end
+            end
+            // If this is a child node, inform the root node that it's being removed.
+            if rootNode not= undefined
+                game:Remove(rootNode)
+            end
+            
+        elseif not childNodes:IsEmpty()
+            // In this case, this is a root node. Make sure all the children are also added to the Game.
+            GameStateManager manager
+            Game game = manager:GetGame()
+            integer i = 0
+            repeat while i < childNodes:GetSize()
+                Item3D item = childNodes:Get(i)
+                if item:GetLayer() = undefined
+                    game:Add(item)
+                end
+                i = i + 1
+            end
+            
+        end
+    end
+    
+    action GetRootNode returns TerrainSurveyDummy
+        return rootNode
+    end
+
+    action GetChildNodes returns Array
+        return childNodes
+    end
+
+end

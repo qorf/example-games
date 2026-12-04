@@ -12,6 +12,7 @@ class AccessibleOutputManager is FocusListener
     
     action Create(Main main)
         me:main = main
+        main:AddFocusListener(me)
     end
     
     private action CreateDummy(text name, text description) returns Item3D
@@ -25,7 +26,7 @@ class AccessibleOutputManager is FocusListener
     
     action LostFocus(FocusEvent event)
         Item lostFocus = event:GetLastFocus()
-        if lostFocus:Equals(currentDummy)
+        if lostFocus not= undefined and currentDummy not= undefined and lostFocus:Equals(currentDummy)
             main:Remove(currentDummy)
             currentDummy = undefined
         end
