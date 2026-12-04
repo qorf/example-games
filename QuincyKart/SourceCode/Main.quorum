@@ -23,6 +23,7 @@ use Libraries.Game.Graphics.Label
 use Libraries.Game.Graphics.Color
 use Libraries.Game.Graphics.Worlds.TerrainMaterial
 use Libraries.Game.Graphics.Models.Data.Material
+use Libraries.Game.Scenes.SceneController
 
 /*
     This is a default class for creating a game in Quorum. Note that the Main 
@@ -33,7 +34,7 @@ use Libraries.Game.Graphics.Models.Data.Material
 */
 class Main is Game, KeyboardListener
     
-    Model chassis = undefined
+    Item3D chassis = undefined
     //Vehicle vehicle
     //VehicleMovementBehavior movement
     TerrainItem terrain = undefined
@@ -82,10 +83,13 @@ class Main is Game, KeyboardListener
         EnablePhysics3D(true)
         SetGravity3D(0, -10, 0)
         
-        chassis = cast(Model, FindItem3DByName("Car"))
+        //chassis = cast(Model, FindItem3DByName("Car"))
         //player = cast(Model, FindItem3DByName("PlayerVehicle"))
         //BuildChassis()
         //BuildVehicle()
+        SceneController value = GetSceneController("Car")
+        chassis = value:GetBody()
+        output "Chassis: " + chassis:GetName()
         
         terrain = cast(TerrainItem, FindItem3DByName("Terrain"))
         
@@ -274,9 +278,9 @@ class Main is Game, KeyboardListener
             faceZ = faceZ / flat
         end
         
-        number cameraX = chassis:GetX() + faceX * cameraBehind
+        number cameraX = chassis:GetX() - faceX * cameraBehind
         number cameraY = chassis:GetY() + cameraAbove
-        number cameraZ = chassis:GetZ() + faceZ * cameraBehind
+        number cameraZ = chassis:GetZ() - faceZ * cameraBehind
         
         number terrainHeight = GetGroundHeight(cameraX, cameraZ)
         if cameraY < terrainHeight + minCameraTerrainOffset
