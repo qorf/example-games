@@ -50,7 +50,7 @@ class AccessibleOutputManager is FocusListener
         
         if outputAlerts
             text message = name
-            if description not= undefined
+            if description not= undefined and description not= ""
                 message = message + ": " + description
             end
             output message

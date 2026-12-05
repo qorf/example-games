@@ -3,26 +3,37 @@ Royalty Free Music by https://www.free-stock-music.com
 Creative Commons / Attribution 3.0 Unported License (CC BY 3.0)
 https://creativecommons.org/licenses/by/3.0/deed.en_US
 
-gravelCrunch.ogg
-715789__newlocknew__vehbike_bicycle-wheel-rides-on-fine-gravel
+gravelCrunch.ogg (VEHBike_Bicycle Wheel Rides On Fine gravel.Close Up_EM)
+Sound by newlocknew on Freesound.org
+Used under Creative Commons 4.0 License
 https://freesound.org/people/newlocknew/sounds/715789/
 
-rockCrunch.ogg
-14371__pfujimoto__tire-rolling
+rockCrunch.ogg (Tire rolling.wav)
+Sound by Pfujimoto on Freesound.org
+Used under Creative Commons (Non-Commercial) 3.0 License
 https://freesound.org/people/Pfujimoto/sounds/14371/
 
-rockCrunch2.ogg
-420392__magdaadga__sliding-on-a-frozen-asphalt-road
-https://freesound.org/people/Magdaadga/sounds/420392/
-
-grassRustle.ogg
-(563602__caitlynbananas__rustling-grass-1)
+grassRustle.ogg (Rustling Grass 1.mp3)
+Sound by caitlynbananas on Freesound.org
+Used under the Public Domain
 https://freesound.org/people/caitlynbananas/sounds/563602/
 
-roadSound.ogg
-(freesound_community-tires-car-without-an-engine-33663)
+roadSound.ogg (Tires car without an engine)
+Sound by freesound_community on Pixabay.com
+Used under the Pixabay Content License
 https://pixabay.com/sound-effects/film-special-effects-tires-car-without-an-engine-33663/
 
-engineSound.ogg
-748027__dmitry_mansurev64__sedan-engine-loop
+engineSound.ogg (Sedan engine loop)
+Sound by Dmitry_mansurev64 on Freesound.org
+Used under the Public Domain
 https://freesound.org/people/Dmitry_mansurev64/sounds/748027/
+
+waterfall.ogg (Brazilian_Waterfall_River .wav)
+Sound by SuperStudioBR on Freesound.org
+Used under Creative Commons 4.0 International License
+https://freesound.org/people/SuperStudioBR/sounds/669180/
+
+lake.ogg (quiet surf on the lake.flac)
+Sound by savvah on Freesound.org
+Used under Creative Commons 4.0 International License
+https://freesound.org/people/savvah/sounds/345120/

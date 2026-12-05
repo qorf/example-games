@@ -53,8 +53,6 @@ class Main is Game, KeyboardListener
     
     Math math
     
-    Label terrainLabel
-    
     on create
         SetScreenSize(1800, 1200)
     end
@@ -90,29 +88,23 @@ class Main is Game, KeyboardListener
         //BuildVehicle()
         SceneController value = GetSceneController("Car")
         chassis = value:GetBody()
-        chassis:SetName("Car")
-        chassis:SetFocusable(true)
-        chassis:SetAccessibilityCode(chassis:parent:Item:ITEM)
-        output "Chassis: " + chassis:GetName()
-        chassis:Focus()
+        //chassis:SetName("Car")
+        //chassis:SetFocusable(true)
+        //chassis:SetAccessibilityCode(chassis:parent:Item:ITEM)
+        //chassis:SetDescription("Use WASD to drive and Space to brake. Press 1 for terrain information ahead, and 2 for terrain near the car. Press R to reset the car to the start position. Press M to toggle music.
+//You can hear these instructions again at any time by pressing Escape.") 
+        //ResetFocus()
         
         terrain = cast(TerrainItem, FindItem3DByName("Terrain"))
-        
-        Color color
-        terrainLabel:SetPosition(10, 10)
-        Add(terrainLabel)
-        terrainLabel:SetFontSize(30)
-        terrainLabel:SetText("Unknown")
-        terrainLabel:SetColor(color:White())
-        
         slopeChecker:Create(terrain:GetWorldTerrain():GetData())
         
         moveSoundManager:PlayMusic()
+        AlertInstructions()
     end
     
-    action ResetFocus
-        // NYI: Focus the car with instructions on what to do
-        SetFocus(undefined)
+    action AlertInstructions
+        accessibleOutput:Alert("Use WASD to drive and Space to brake. Press 1 for terrain information ahead, and 2 for terrain near the car. Press R to reset the car to the start position. Press M to toggle music.
+You can hear these instructions again at any time by pressing Escape.")
     end
     
     action MakeVector(number x, number y, number z) returns Vector3
@@ -123,13 +115,6 @@ class Main is Game, KeyboardListener
     
     action ResetVehicle
         Vector3 stop
-        output "Reset"
-        Item3D parentItem = chassis:GetParent()
-        text parentText = "undefined"
-        if parentItem not= undefined
-            parentText = parentItem:GetName()
-        end
-        output "Car's parent is " + parentText + ", " + chassis:GetItemCount() + " child items"
         
         chassis:SetYawPitchRoll(0, 0, 0)
         chassis:SetPosition(0, 1, 0)
@@ -145,40 +130,7 @@ class Main is Game, KeyboardListener
         or to make creatures jump.
     */
     action Update(number seconds)
-        if monitor:IsKeyPressed(keys:LEFT)
-        elseif monitor:IsKeyPressed(keys:RIGHT)
-        else
-        end
-        
-        if monitor:IsKeyPressed(keys:UP)
-            //currentSpeed = currentSpeed + forwardAcceleration * seconds
-            //if currentSpeed > maxSpeed
-                //currentSpeed = maxSpeed
-            //end
-        elseif monitor:IsKeyPressed(keys:DOWN)
-            //currentSpeed = currentSpeed - forwardAcceleration * seconds
-            //if currentSpeed < -maxSpeed
-                //currentSpeed = -maxSpeed
-            //end
-        end
-        
-        //UpdatePlayerMovement()
-        
         PlaceCamera()
-        
-        //cameraPosition:Set(chassis:GetGlobalPosition()):Add(cameraFollowDistance)
-        //camera:SetPosition(cameraPosition)
-        //camera:LookAt(chassis:GetGlobalPosition())
-        //camera:SetUp(0, 1, 0)
-        
-        if monitor:IsKeyPressed(keys:R)
-            //ResetVehicle()
-        end
-        
-        Math math
-        number speed = chassis:GetLinearVelocity():Length()
-        integer layer = GetMainLayerUnderCar()
-        terrainLabel:SetText(GetLayerName(layer) + ", Speed: " + math:Round(speed, 2))
         
         moveSoundManager:Update(seconds, chassis, GetGroundWeights(chassis:GetGlobalX(), chassis:GetGlobalZ()))
     end
@@ -220,32 +172,14 @@ class Main is Game, KeyboardListener
         camera:LookAt(chassis:GetX(), chassis:GetY(), chassis:GetZ())
     end
     
-    action UpdatePlayerMovement
-        //output player:GetLinearVelocity():ToText()
-        //Vector3 velocity
-        //velocity:Set(playerDirection):Scale(currentSpeed)
-        //player:SetLinearVelocity(velocity)
-    end
-    
     action PressedKey(KeyboardEvent keys)
-        if keys:keyCode = keys:SPACE
-            //output "Player is at " + player:GetGlobalPosition():ToText()
-            //output "Camera is at " + camera:GetPosition():ToText()
-            //ReportTerrain()
+        if keys:keyCode = keys:ESCAPE
+            AlertInstructions()
         elseif keys:keyCode = keys:NUM_1
             Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
         Vector3 forward = basis:GetColumn(2)
 
             Array<SlopeSegment> segments = slopeChecker:GetSlopeSegments(chassis:GetGlobalPosition(), forward)
-            
-            // The commented code below can be used to more closely inspect the slope segments found by the terrain analyzer.
-            //integer i = 0
-            //repeat while i < segments:GetSize()
-                //SlopeSegment segment = segments:Get(i)
-                //output i + ": " + segment:GetSlope() + ", " + segment:GetDistance()
-                //i = i + 1
-            //end
-            
             accessibleOutput:Alert(slopeChecker:DescribeSegments(segments))
         elseif keys:keyCode = keys:NUM_2
             TerrainSurveyDummy surveyDummy
@@ -260,13 +194,8 @@ Matrix3 basis = chassis:GetCenterOfMassTransform():GetBasis()
             ResetVehicle()
         elseif keys:keyCode = keys:M
             moveSoundManager:ToggleMusic()
-        elseif keys:keyCode = keys:ESCAPE
-            chassis:Focus()
         end
         
-    end
-    
-    action ReportTerrain
     end
     
     /*

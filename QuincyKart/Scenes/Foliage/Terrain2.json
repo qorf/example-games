@@ -5,16 +5,17 @@
     "Assets": [{
         
             "Name": "Grass", 
-            "Card Picture": "..\..\Resources\GrassFoliage\Grass.png", 
+            "Card Picture": "..\\..\\Resources\\GrassFoliage\\Grass.png", 
             "Card Planes": 2, 
             "Height Offset": 0.0, 
-            "Scale": 1.0, 
-            "Random Scale": 0.2, 
+            "Grows On Layer": 0, 
+            "Scale": 0.95, 
+            "Random Scale": 0.4, 
             "Random Turn": true, 
             "Shade Variation": 0.1, 
             "Minimum Slope": 0.0, 
-            "Maximum Slope": 0.0, 
-            "Density": 0.05, 
+            "Maximum Slope": 90.0, 
+            "Density": 0.63, 
             "Casts Shadows": false, 
             "Draw Distance": 200.0
         }]
