@@ -12,11 +12,13 @@
             "Scale": 0.95, 
             "Random Scale": 0.4, 
             "Random Turn": true, 
-            "Shade Variation": 0.1, 
+            "Shade Variation": 0.5, 
             "Minimum Slope": 0.0, 
             "Maximum Slope": 90.0, 
             "Density": 0.63, 
             "Casts Shadows": false, 
-            "Draw Distance": 200.0
+            "Draw Distance": 200.0, 
+            "Wind": 0.22, 
+            "Random Hue": 40.0
         }]
 }
